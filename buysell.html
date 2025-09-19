@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>vs — Buy & Sell Used Items</title>
+<style>
+  :root{
+    --bg1: #f7f8fb;
+    --accent-a: linear-gradient(90deg,#ff7a7a,#ffb86b);
+    --accent-b: linear-gradient(90deg,#7ad0ff,#7b61ff);
+    --card-shadow: 0 8px 20px rgba(31,41,55,0.08);
+    --radius: 12px;
+    --muted: #6b7280;
+    --glass: rgba(255,255,255,0.65);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(160deg,#fbfbff,#eef7ff);
+    color:#0f172a;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  header{
+    padding:22px 20px;
+    background:var(--accent-a);
+    color:white;
+    display:flex;
+    gap:18px;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+  }
+  header .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    font-weight:700;
+    font-size:20px;
+  }
+  header .brand .logo{
+    width:44px;height:44px;border-radius:10px;
+    background:var(--accent-b);
+    display:grid;place-items:center;color:white;font-weight:800;
+    box-shadow:var(--card-shadow);
+  }
+  .wrap{max-width:1150px;margin:20px auto;padding:0 18px;display:grid;grid-template-columns:360px 1fr;gap:20px}
+
+  /* LEFT SIDEBAR */
+  .panel{
+    background:rgba(255,255,255,0.9);
+    border-radius:var(--radius);
+    padding:16px;
+    box-shadow:var(--card-shadow);
+    backdrop-filter: blur(6px);
+  }
+  .panel h3{margin:0 0 12px 0;font-size:16px}
+  label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+  input[type="text"], input[type="number"], select, textarea {
+    width:100%;padding:10px;border-radius:10px;border:1px solid #e6e9ef;background:white;font-size:14px;
+  }
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:8px}
+  .btn{
+    display:inline-block;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600;
+    background:linear-gradient(90deg,#7b61ff,#4fd1c5);color:white;
+  }
+  .btn.ghost{background:transparent;border:1px solid #e6e9ef;color:var(--muted);font-weight:600}
+  .small{font-size:13px;padding:8px 10px;border-radius:8px}
+
+  /* MAIN AREA */
+  .controls{
+    display:flex;gap:12px;align-items:center;margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .controls > *{min-width:120px}
+  .view-toggle{margin-left:auto;display:flex;gap:8px}
+  .pill{padding:8px 12px;border-radius:999px;border:none;background:transparent;cursor:pointer;color:var(--muted)}
+  .pill.active{background:rgba(11,78,128,0.08);color:#0b4e80}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:16px;
+  }
+
+  .card{
+    background:white;border-radius:12px;padding:12px;box-shadow:var(--card-shadow);overflow:hidden;display:flex;flex-direction:column;
+  }
+  .card img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+  .tag{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;color:white}
+  .tag.tech{background:linear-gradient(90deg,#7b61ff,#5ef0c6)}
+  .tag.furn{background:linear-gradient(90deg,#ff7a7a,#ffa86b)}
+  .tag.books{background:linear-gradient(90deg,#ffd66b,#ff7ab0)}
+  .tag.misc{background:linear-gradient(90deg,#7ad0ff,#7b61ff)}
+
+  .card h4{margin:6px 0 6px;font-size:16px}
+  .price{font-weight:800;font-size:16px;color:#0b4e80}
+  .meta{font-size:13px;color:var(--muted);margin-top:6px;flex-grow:1}
+  .card .actions{display:flex;gap:8px;margin-top:12px}
+
+  .card .actions button{flex:1;padding:8px;border-radius:10px;border:none;cursor:pointer}
+  .contact{background:linear-gradient(90deg,#ff7a7a,#ffb86b);color:white}
+  .edit{background:#f3f4f6;color:#0f172a;border:1px solid #e6e9ef}
+
+  /* TABLE VIEW */
+  table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow)}
+  th,td{padding:12px;border-bottom:1px solid #f1f5f9;text-align:left;font-size:14px}
+  th{background:linear-gradient(90deg,#f3f4f6,#ffffff);color:#374151;font-weight:700}
+
+  footer{margin:40px auto 90px;max-width:1150px;padding:16px;text-align:center;color:var(--muted)}
+
+  /* responsive */
+  @media (max-width:980px){.wrap{grid-template-columns:1fr;}.view-toggle{margin-left:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">VS</div>
+    <div>
+      vandstore <div style="font-weight:400;font-size:12px;opacity:0.9">Local classifieds — buy & sell used items</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <input id="quickSearch" placeholder="Search listings..." style="padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);width:260px"/>
+    <button class="btn" onclick="openCreate()">+ Create Listing</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: Create / Filters -->
+  <aside class="panel">
+    <h3>Create or Update Listing</h3>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Fill details and press Add</div>
+
+    <label>Title</label>
+    <input id="title" type="text" placeholder="e.g., iPhone 11 - Good condition" />
+
+    <label>Category</label>
+    <select id="category">
+      <option value="tech">Electronics</option>
+      <option value="furn">Furniture</option>
+      <option value="books">Books</option>
+      <option value="misc">Miscellaneous</option>
+    </select>
+
+    <label>Price (₹)</label>
+    <input id="price" type="number" placeholder="e.g., 8000" />
+
+    <label>Image URL (optional)</label>
+    <input id="image" type="text" placeholder="Paste an image URL" />
+
+    <label>Short description</label>
+    <textarea id="desc" placeholder="Describe the item and condition"></textarea>
+
+    <label>Seller contact (email/phone)</label>
+    <input id="contact" type="text" placeholder="example@mail.com or +91..." />
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" onclick="createOrUpdate()">Add Listing</button>
+      <button class="btn ghost" onclick="clearForm()">Clear</button>
+    </div>
+
+    <hr style="margin:16px 0;border:none;border-top:1px solid #f1f5f9"/>
+
+    <h3>Filters</h3>
+    <label>Category</label>
+    <select id="filterCategory" onchange="renderListings()">
+      <option value="">All</option>
+      <option value="tech">Electronics</option>
+      <option value="furn">Furniture</option>
+      <option value="books">Books</option>
+      <option value="misc">Miscellaneous</option>
+    </select>
+
+    <label style="margin-top:8px">Sort by</label>
+    <select id="sortBy" onchange="renderListings()">
+      <option value="new">Newest</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+    </select>
+
+    <div style="margin-top:12px">
+      <label>View</label>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="pill active" id="gridViewBtn" onclick="setView('grid')">Grid</button>
+        <button class="pill" id="tableViewBtn" onclick="setView('table')">Table</button>
+      </div>
+    </div>
+
+    <hr style="margin:16px 0;border:none;border-top:1px solid #f1f5f9"/>
+    <div style="font-size:13px;color:var(--muted)">
+      <strong>Notes:</strong>
+      <ul style="margin:8px 0 0 18px;padding:0;color:var(--muted)">
+        <li>Data stored locally in your browser (localStorage).</li>
+        <li>Image upload not implemented — use an image URL or leave blank.</li>
+        <li>Click a listing's <em>Contact</em> to email or call the seller.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- RIGHT: Listings -->
+  <main>
+    <div class="panel" style="margin-bottom:12px">
+      <div class="controls">
+        <div style="font-size:18px;font-weight:700">Latest Listings</div>
+        <div style="color:var(--muted);font-size:14px">Browse items posted by users</div>
+
+        <div style="display:flex;gap:8px;margin-left:auto;align-items:center">
+          <select id="categoryQuickFilter" onchange="quickFilterChange()">
+            <option value="">All categories</option>
+            <option value="tech">Electronics</option>
+            <option value="furn">Furniture</option>
+            <option value="books">Books</option>
+            <option value="misc">Miscellaneous</option>
+          </select>
+
+          <div class="view-toggle">
+            <button class="pill active" id="gridToggle" onclick="setView('grid')">Grid</button>
+            <button class="pill" id="tableToggle" onclick="setView('table')">Table</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultsArea" style="margin-top:14px">
+        <!-- Grid / Table injected here -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>Made with ♥ — SwapSpace Demo • Data stored locally in your browser</footer>
+
+<script>
+  // ---------- app state ----------
+  let listings = []; // {id,title,category,price,image,desc,contact,created}
+  let editId = null;
+  let viewMode = 'grid';
+
+  // seed some example items for demo
+  const seed = [
+    {title:"iPhone 11 (64GB) - Good", category:"tech", price:9500, image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9f3f8a6f8b4f3a7a2d1f", desc:"Used iPhone 11, battery healthy, minor back scratches. Includes case.", contact:"seller1@mail.com"},
+    {title:"Wooden Study Table", category:"furn", price:3200, image:"https://images.unsplash.com/photo-1582582428387-e1d9e0e7c0fe?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5b6d9c7fd9e471a64009", desc:"Solid wood, 4 drawers, excellent condition.", contact:"9876543210"},
+    {title:"Intro to Algorithms (3rd ed)", category:"books", price:600, image:"https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=50d7d1f40a1b", desc:"Clean copy, used for one semester.", contact:"bookseller@mail.com"},
+    {title:"Mountain Bike (26\")", category:"misc", price:6500, image:"https://images.unsplash.com/photo-1518609878373-06d740f60d8b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2f1b1a1b6c", desc:"Single-speed, frame good, needs new brake pads.", contact:"bike.seller@mail.com"}
+  ];
+
+  // ---------- storage ----------
+  function load() {
+    const raw = localStorage.getItem('swapspace_listings_v1');
+    if(raw){
+      try{ listings = JSON.parse(raw); }catch(e){ listings = seed; save(); }
+    } else {
+      listings = seed;
+      save();
+    }
+    renderListings();
+  }
+  function save(){
+    localStorage.setItem('swapspace_listings_v1', JSON.stringify(listings));
+  }
+
+  // ---------- util ----------
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7) }
+
+  // ---------- create / update ----------
+  function openCreate(){
+    window.scrollTo({top:0,behavior:'smooth'});
+    document.getElementById('title').focus();
+  }
+
+  function clearForm(){
+    editId = null;
+    document.getElementById('title').value='';
+    document.getElementById('category').value='tech';
+    document.getElementById('price').value='';
+    document.getElementById('image').value='';
+    document.getElementById('desc').value='';
+    document.getElementById('contact').value='';
+    document.querySelector('.btn').innerText = 'Add Listing';
+  }
+
+  function createOrUpdate(){
+    const t = document.getElementById('title').value.trim();
+    const c = document.getElementById('category').value;
+    const p = Number(document.getElementById('price').value) || 0;
+    const img = document.getElementById('image').value.trim();
+    const d = document.getElementById('desc').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+
+    if(!t || !contact){ alert('Please enter at least a title and seller contact.'); return; }
+
+    if(editId){
+      const idx = listings.findIndex(x=>x.id===editId);
+      if(idx>=0){
+        listings[idx] = {...listings[idx], title:t, category:c, price:p, image:img, desc:d, contact, updated:Date.now()};
+        editId = null;
+        document.querySelector('.btn').innerText = 'Add Listing';
+      }
+    } else {
+      const newItem = { id: uid(), title:t, category:c, price:p, image:img, desc:d, contact, created:Date.now() };
+      listings.unshift(newItem);
+    }
+    clearForm();
+    save();
+    renderListings();
+  }
+
+  // ---------- render ----------
+  const resultsArea = document.getElementById('resultsArea');
+
+  function getFiltered(){
+    const q = (document.getElementById('quickSearch').value||'').toLowerCase();
+    const catFilter = document.getElementById('filterCategory').value;
+    const quickCat = document.getElementById('categoryQuickFilter').value;
+    const category = catFilter || quickCat || '';
+
+    let arr = listings.slice();
+
+    if(q){
+      arr = arr.filter(it => (it.title + ' ' + (it.desc||'') + ' ' + (it.contact||'')).toLowerCase().includes(q));
+    }
+    if(category) arr = arr.filter(it => it.category === category);
+
+    // sort
+    const sort = document.getElementById('sortBy').value;
+    if(sort === 'price-asc') arr.sort((a,b)=> (a.price||0) - (b.price||0));
+    else if(sort === 'price-desc') arr.sort((a,b)=> (b.price||0) - (a.price||0));
+    else arr.sort((a,b)=> (b.created||0) - (a.created||0));
+
+    return arr;
+  }
+
+  function renderListings(){
+    const arr = getFiltered();
+    if(viewMode === 'grid'){ renderGrid(arr); }
+    else { renderTable(arr); }
+  }
+
+  function renderGrid(arr){
+    resultsArea.innerHTML = '';
+    if(arr.length === 0){
+      resultsArea.innerHTML = '<div style="padding:20px;color:var(--muted)">No listings found.</div>'; return;
+    }
+    const grid = document.createElement('div'); grid.className = 'grid';
+    arr.forEach(item => {
+      const div = document.createElement('div'); div.className = 'card';
+      const imgSrc = item.image || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="100%" height="100%" fill="%23f1f5f9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-size="20">No Image</text></svg>';
+      div.innerHTML = `
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" onerror="this.src='https://via.placeholder.com/600x300?text=Image'"/>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><span class="tag ${item.category}">${categoryLabel(item.category)}</span></div>
+          <div class="price">₹${item.price||'0'}</div>
+        </div>
+        <h4>${escapeHtml(item.title)}</h4>
+        <div class="meta">${escapeHtml(truncate(item.desc,120))}</div>
+        <div class="actions">
+          <button class="contact" onclick="contactSeller('${escapeHtml(item.contact)}')">Contact</button>
+          <button class="edit" onclick="startEdit('${item.id}')">Edit</button>
+          <button class="edit" onclick="removeListing('${item.id}')">Delete</button>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+    resultsArea.appendChild(grid);
+  }
+
+  function renderTable(arr){
+    resultsArea.innerHTML = '';
+    if(arr.length === 0){
+      resultsArea.innerHTML = '<div style="padding:20px;color:var(--muted)">No listings found.</div>'; return;
+    }
+    const table = document.createElement('table');
+    table.innerHTML = <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Seller</th><th>Actions</th></tr></thead>;
+    const tbody = document.createElement('tbody');
+    arr.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div style="display:flex;gap:10px;align-items:center">
+            <img src="${escapeHtml(item.image||'')}" onerror="this.style.display='none'" style="width:72px;height:48px;object-fit:cover;border-radius:6px"/>
+            <div>
+              <div style="font-weight:700">${escapeHtml(item.title)}</div>
+              <div style="font-size:13px;color:var(--muted)">${escapeHtml(truncate(item.desc,80))}</div>
+            </div>
+          </div>
+        </td>
+        <td>${categoryLabel(item.category)}</td>
+        <td>₹${item.price||'0'}</td>
+        <td>${escapeHtml(item.contact)}</td>
+        <td>
+          <div style="display:flex;gap:8px">
+            <button class="pill" onclick="contactSeller('${escapeHtml(item.contact)}')">Contact</button>
+            <button class="pill" onclick="startEdit('${item.id}')">Edit</button>
+            <button class="pill" onclick="removeListing('${item.id}')">Delete</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    resultsArea.appendChild(table);
+  }
+
+  // ---------- actions ----------
+  function startEdit(id){
+    const it = listings.find(x=>x.id===id); if(!it) return;
+    editId = id;
+    document.getElementById('title').value = it.title;
+    document.getElementById('category').value = it.category;
+    document.getElementById('price').value = it.price;
+    document.getElementById('image').value = it.image || '';
+    document.getElementById('desc').value = it.desc || '';
+    document.getElementById('contact').value = it.contact || '';
+    document.querySelector('.btn').innerText = 'Update Listing';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function removeListing(id){
+    if(!confirm('Delete this listing?')) return;
+    listings = listings.filter(x=>x.id !== id);
+    save(); renderListings();
+  }
+
+  function contactSeller(contact){
+    // try to open email if string contains '@' else open tel:
+    if(contact.includes('@')){
+      window.location.href = mailto:${contact}?subject=Interest in your listing on SwapSpace;
+    } else {
+      window.location.href = tel:${contact};
+    }
+  }
+
+  // ---------- UI helpers ----------
+  function setView(mode){
+    viewMode = mode;
+    document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+    document.getElementById('gridViewBtn')?.classList.toggle('active', mode==='grid');
+    document.getElementById('tableViewBtn')?.classList.toggle('active', mode==='table');
+    document.getElementById('gridToggle')?.classList.toggle('active', mode==='grid');
+    document.getElementById('tableToggle')?.classList.toggle('active', mode==='table');
+    renderListings();
+  }
+
+  document.getElementById('quickSearch').addEventListener('input', debounce(()=>renderListings(),250));
+  document.getElementById('categoryQuickFilter').addEventListener('change', ()=> {
+    renderListings();
+  });
+  function quickFilterChange(){ renderListings(); }
+
+  function truncate(s,n){ if(!s) return ''; return s.length>n ? s.slice(0,n-1)+'…' : s; }
+  function categoryLabel(cat){
+    return ({tech:'Electronics',furn:'Furniture',books:'Books',misc:'Misc'})[cat] || 'Other';
+  }
+
+  function escapeHtml(str){
+    if(!str) return '';
+    return str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  }
+
+  // ---------- utilities ----------
+  function debounce(fn, ms=200){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms)}}
+
+  // ---------- initialization ----------
+  load();
+
+  // expose a simple save hook for console testing
+  window.swapspace = { listings, save, renderListings };
+</script>
+</body>
+</html>
